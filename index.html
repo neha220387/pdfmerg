@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PDF Merger</title>
+</head>
+<body>
+  <h2>Merge Two PDFs</h2>
+
+  <input type="file" id="pdf1" accept="application/pdf"><br><br>
+  <input type="file" id="pdf2" accept="application/pdf"><br><br>
+
+  <button onclick="mergePDFs()">Merge PDFs</button>
+
+  <p id="status"></p>
+
+  <script>
+    async function mergePDFs() {
+      const file1 = document.getElementById("pdf1").files[0];
+      const file2 = document.getElementById("pdf2").files[0];
+
+      if (!file1 || !file2) {
+        alert("Please select both PDFs");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("pdf1", file1);
+      formData.append("pdf2", file2);
+
+      document.getElementById("status").innerText = "Merging...";
+
+      const response = await fetch("http://localhost:8080/api/pdf/merge", {
+        method: "POST",
+        body: formData
+      });
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "merged.pdf";
+      a.click();
+
+      document.getElementById("status").innerText = "Done!";
+    }
+  </script>
+</body>
+</html>
